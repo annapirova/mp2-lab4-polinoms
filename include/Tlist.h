@@ -49,8 +49,35 @@ public:
 	void inverse() {};
 	void erace(T x);
 	list& operator=(const list& l);
+	bool operator==(const list& l) const;
 };
 
+
+template<>
+bool list<Monom>::operator==(const list& l) const{
+	node<Monom>* tmp = first;
+	node<Monom>* tmpl = l.first;
+	while (tmp && tmpl) {
+		if (tmp->val.coef == 0 && tmpl->val.coef == 0) {
+			tmp = tmp->next;
+			tmpl = tmpl->next;
+			continue;
+		}
+		else if (tmp->val.coef == 0 && tmpl->val.coef != 0) {
+			tmp = tmp->next;
+			continue;
+		}
+		else if (tmpl->val.coef == 0 && tmp->val.coef != 0) {
+			tmpl = tmpl->next;
+		    continue;
+		}
+		if (tmp->val != tmpl->val)
+			return false;
+		tmp = tmp->next;
+		tmpl = tmpl->next;
+			
+	}
+}
 
 template <typename T>
 list<T>::list<T>() {
@@ -95,47 +122,75 @@ list<T>& list<T>::operator=(const list<T>& l){
 }
 
 
+//template<>
+//void list<Monom>::push_before_condition(Monom x){
+//		node<Monom>* tmp = first;
+//		node<Monom>* nnode = new node<Monom>(x);
+//		node<Monom>* tmp_prev = tmp;
+//		while (tmp->next != nullptr && tmp->val < nnode->val ) {
+//			tmp_prev = tmp;
+//			tmp = tmp->next;
+//		}
+//		while (tmp->next != nullptr && tmp->val < nnode->val && tmp->val.getx() < nnode->val.getx() && tmp->val.gety() < nnode->val.gety() && tmp->val.getz() < nnode->val.getz()) {
+//			tmp_prev = tmp;
+//			tmp = tmp->next;
+//		}
+//		if (tmp->val == nnode->val) {
+//			if (tmp->next == nullptr && tmp->val < nnode->val) {
+//				push_back(nnode->val + tmp->val);
+//				tmp_prev->next = nnode;
+//				return;
+//			}
+//			else if (tmp_prev == tmp) {
+//				push_front(nnode->val + tmp->val);
+//				first->next = tmp->next;
+//				return;
+//			}
+//			nnode->val = nnode->val + tmp->val;
+//			tmp_prev->next = nnode;
+//			nnode->next = tmp->next;
+//			
+//			return;
+//		}
+//		if (tmp->next == nullptr && tmp->val < nnode->val) {
+//			push_back(x);
+//			return;
+//		}
+//		else if(tmp_prev == tmp){
+//			push_front(x);
+//			return;
+//		}
+//	    tmp_prev->next = nnode;
+//		nnode->next = tmp;
+//		while (first && first->val.coef)
+//			deleatfirst();
+//}
+
+
 template<>
-void list<Monom>::push_before_condition(Monom x){
-		node<Monom>* tmp = first;
-		node<Monom>* nnode = new node<Monom>(x);
-		node<Monom>* tmp_prev = tmp;
-		while (tmp->next != nullptr && tmp->val < nnode->val ) {
-			tmp_prev = tmp;
-			tmp = tmp->next;
-		}
-		while (tmp->next != nullptr && tmp->val < nnode->val && tmp->val.getx() < nnode->val.getx() && tmp->val.gety() < nnode->val.gety() && tmp->val.getz() < nnode->val.getz()) {
-			tmp_prev = tmp;
-			tmp = tmp->next;
-		}
-		if (tmp->val == nnode->val) {
-			if (tmp->next == nullptr && tmp->val < nnode->val) {
-				push_back(nnode->val + tmp->val);
-				tmp_prev->next = nnode;
-				return;
-			}
-			else if (tmp_prev == tmp) {
-				push_front(nnode->val + tmp->val);
-				first->next = tmp->next;
-				return;
-			}
-			nnode->val = nnode->val + tmp->val;
-			tmp_prev->next = nnode;
-			nnode->next = tmp->next;
-			
-			return;
-		}
-		if (tmp->next == nullptr && tmp->val < nnode->val) {
-			push_back(x);
-			return;
-		}
-		else if(tmp_prev == tmp){
-			push_front(x);
-			return;
-		}
-	    tmp_prev->next = nnode;
+void list<Monom>::push_before_condition(Monom x) {
+	node<Monom>* tmp = first;
+    node<Monom>* nnode = new node<Monom>(x);
+	node<Monom>* prev = tmp;
+	while (tmp && tmp->val.degree < nnode->val.degree) {
+		prev = tmp;
+		tmp = tmp->next;
+	}
+	if (!tmp) {
+		push_back(x);
+		return;
+	}
+	if (nnode->val.degree == tmp->val.degree) {
+		node<Monom>* sum = new node<Monom>(nnode->val + tmp->val);
+		sum->next = tmp->next;
+		tmp = sum;
+	}
+	else {
+		prev->next = nnode;
 		nnode->next = tmp;
+	}
 }
+
 
 
 template<>

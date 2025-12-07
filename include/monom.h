@@ -32,7 +32,7 @@ public:
 		else
 			return false;
 	}
-	bool operator==(const Monom& m) {
+	const bool operator==(const Monom& m) const{
 		if (coef == m.coef && degree == m.degree)
 			return true;
 		else

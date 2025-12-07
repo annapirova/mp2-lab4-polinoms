@@ -19,6 +19,7 @@ public:
 	polynom() : list<Monom>() { first = new node<Monom>( Monom(0, 0, 0, 0)); };
 	polynom(const polynom& p);
 	void clear();
+	bool isClear()const;
 	void add(const Monom& m);
 	friend ostream& operator<<(ostream& out, const polynom& p);
 	polynom operator+(const polynom& p);
@@ -27,16 +28,31 @@ public:
 	polynom operator*(const polynom& p);
 	polynom operator*(const Monom& m);
 	polynom& operator=(const polynom& p);
+	bool operator==(const polynom& p) const;
 };
 
+bool polynom::isClear() const{
+	if (!first)
+		return true;
+	node<Monom>* tmp = first;
+	while (tmp) {
+		if (tmp->val.coef != 0)
+			return false;
+		tmp = tmp->next;
+	}
+}
+
+ bool polynom::operator==(const polynom& p) const
+{
+	return list<Monom>::operator==(p);
+}
 polynom::polynom(const polynom& p): list<Monom>(p) {
 }
 
 void polynom::clear() {
-	//list<Monom>::
-	//while (first) {
-	//	deleatfirst();
-	//}
+	while (first) {
+		deleatfirst();
+	}
 }
 void polynom::add(const Monom& m) {
 	if (!first) {
@@ -55,26 +71,34 @@ void polynom::remove(const Monom& m){
 
 //////переделать
 
-//polynom polynom::operator+(const polynom& p) {
-//	polynom res(*this);
-//	node<Monom>* tmp = p.first;
-//	while (tmp->next) {
-//		res.add(tmp->val);
-//		tmp = tmp->next;
-//	}
-//	res.add(tmp->val);
-//	return res;
-//}
+polynom polynom::operator+(const polynom& p) {
+	polynom res(*this);
+	node<Monom>* tmp = p.first;
+	while (tmp->next) {
+		res.add(tmp->val);
+		tmp = tmp->next;
+	}
+	res.add(tmp->val);
+	return res;
+}
 
 //polynom polynom::operator+(const polynom& p) {
-//	polynom res(*this);
+//	if (isClear() && p.isClear()) {
+//		polynom resem;
+//		return resem;
+//	}
+//	else if (!isClear() && p.isClear())
+//		return *this;
+//	else if (isClear() && !p.isClear())
+//		return p;
+//	polynom res;
 //	node<Monom>* tmp1 = first;
 //	node<Monom>* tmp2 = p.first;
 //	node<Monom>* tmp_res = res.first;
-//	while (tmp1->next && tmp2->next) {
+//	do {
 //		if (tmp1->val < tmp2->val) {
-//			//res.push_back(tmp1->val);
-//			tmp_res->next = tmp1;
+//			//Monom n(tmp1->val);
+//			tmp_res->next = new node<Monom>(Monom(tmp1->val));
 //			tmp1 = tmp1->next;
 //			tmp_res = tmp_res->next;
 //		}
@@ -88,73 +112,29 @@ void polynom::remove(const Monom& m){
 //			tmp_res = tmp_res->next;
 //		}
 //		else {
-//			tmp_res->next = tmp2;
+//			tmp_res->next = new node<Monom>(Monom(tmp2->val));
 //			tmp2 = tmp2->next;
 //			tmp_res = tmp_res->next;
 //		}
-//	}
-//	while (tmp1->next || tmp2->next) {
-//		if (tmp1->next && !(tmp2->next)) {
-//			tmp_res->next = tmp1;
+//	} while (tmp1 && tmp2);
+//	do{
+//		if (tmp1 && !(tmp2)) {
+//			tmp_res->next = new node<Monom>(Monom(tmp1->val));
 //			tmp1 = tmp1->next;
 //			tmp_res = tmp_res->next;
 //		}
-//		else if (!tmp1->next && tmp2->next) {
-//			tmp_res->next = tmp2;
+//		else if (!tmp1 && tmp2) {
+//			tmp_res->next = new node<Monom>(Monom(tmp2->val));
 //			tmp2 = tmp2->next;
 //			tmp_res = tmp_res->next;
 //		}
+//	} while (tmp1 || tmp2);
+//	res.deleatfirst();
+//	while (res.first->val.coef == 0 && res.first) {
+//		res.deleatfirst();
 //	}
 //	return res;
 //}
-
-
-polynom polynom::operator+(const polynom& p) {
-	if (first && !p.first)
-		return *this;
-	else if(!first && p.first)
-		return p;
-	polynom res;
-	node<Monom>* tmp1 = first;
-	node<Monom>* tmp2 = p.first;
-	node<Monom>* tmp_res = res.first;
-	do {
-		if (tmp1->val < tmp2->val) {
-			//Monom n(tmp1->val);
-			tmp_res->next = new node<Monom>(Monom(tmp1->val));
-			tmp1 = tmp1->next;
-			tmp_res = tmp_res->next;
-		}
-		else if (tmp1->val == tmp2->val) {
-			Monom m(0,0,0,0);
-			node<Monom>* sum = new node<Monom>(m);
-			sum->val = tmp1->val + tmp2->val;
-			tmp_res->next = sum ;
-			tmp1 = tmp1->next;
-			tmp2 = tmp2->next;
-			tmp_res = tmp_res->next;
-		}
-		else {
-			tmp_res->next = new node<Monom>(Monom(tmp2->val));
-			tmp2 = tmp2->next;
-			tmp_res = tmp_res->next;
-		}
-	} while (tmp1 && tmp2);
-	do{
-		if (tmp1 && !(tmp2)) {
-			tmp_res->next = new node<Monom>(Monom(tmp1->val));
-			tmp1 = tmp1->next;
-			tmp_res = tmp_res->next;
-		}
-		else if (!tmp1 && tmp2) {
-			tmp_res->next = new node<Monom>(Monom(tmp2->val));
-			tmp2 = tmp2->next;
-			tmp_res = tmp_res->next;
-		}
-	} while (tmp1 || tmp2);
-	deleatfirst();
-	return res;
-}
 
 
 
@@ -218,7 +198,7 @@ polynom polynom::operator*(const polynom& p)
 		res = res + r;
 		tmp = tmp->next;
 	}
-	while (res.first->val.coef == 0)
+	while (res.first && res.first->val.coef == 0)
 		res.deleatfirst();
 	return res;
 }
